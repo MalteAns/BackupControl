@@ -11,8 +11,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -31,12 +30,31 @@ fun SettingsScreenRoot(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var closeAfterSave by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.isSaving, state.hasUnsavedChanges) {
+        if (closeAfterSave && !state.isSaving) {
+            if (!state.hasUnsavedChanges) onBack()
+            closeAfterSave = false
+        }
+    }
 
     SettingsScreen(
         state = state,
         onAction = { action ->
             when (action) {
-                is SettingsAction.OnBack -> onBack()
+                is SettingsAction.OnBack -> {
+                    if (state.hasUnsavedChanges) {
+                        viewModel.onAction(action)
+                    } else {
+                        onBack()
+                    }
+                }
+                is SettingsAction.DiscardChanges -> onBack()
+                is SettingsAction.SaveAndClose -> {
+                    closeAfterSave = true
+                    viewModel.onAction(action)
+                }
                 else -> viewModel.onAction(action)
             }
         }
@@ -48,6 +66,49 @@ fun SettingsScreen(
     state: SettingsState,
     onAction: (SettingsAction) -> Unit,
 ) {
+    if (state.showDiscardChangesDialog) {
+        AlertDialog(
+            onDismissRequest = { onAction(SettingsAction.DismissDiscardDialog) },
+            title = {
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.unsaved_changes_title),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { onAction(SettingsAction.DismissDiscardDialog) }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(Res.string.close_dialog),
+                        )
+                    }
+                }
+            },
+            text = { Text(stringResource(Res.string.unsaved_changes_desc)) },
+            confirmButton = {
+                TextButton(
+                    onClick = { onAction(SettingsAction.SaveAndClose) },
+                    enabled = state.canSave,
+                ) {
+                    Text(stringResource(Res.string.save))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { onAction(SettingsAction.DiscardChanges) },
+                ) {
+                    Text(
+                        text = stringResource(Res.string.discard),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+        )
+    }
+
     Scaffold(
         topBar = {
             CustomTopBar(
@@ -58,6 +119,18 @@ fun SettingsScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.navigate_back)
                         )
+                    }
+                },
+                actions = {
+                    Button(
+                        onClick = { onAction(SettingsAction.Save) },
+                        enabled = state.canSave,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                    ) {
+                        Text(stringResource(Res.string.save))
                     }
                 }
             )
@@ -81,7 +154,6 @@ fun SettingsScreen(
                 value = state.serverUrl,
                 onValueChange = { onAction(SettingsAction.ChangeServerUrl(it)) },
                 label = { Text(stringResource(Res.string.server_url)) },
-                placeholder = { Text(stringResource(Res.string.server_url_placeholder)) },
                 isError = !state.isServerUrlValid,
                 supportingText = {
                     if (!state.isServerUrlValid) {
@@ -95,20 +167,23 @@ fun SettingsScreen(
                 value = state.apiToken,
                 onValueChange = { onAction(SettingsAction.ChangeApiToken(it)) },
                 label = { Text(stringResource(Res.string.api_token)) },
+                isError = !state.isApiTokenValid,
+                supportingText = {
+                    if (!state.isApiTokenValid) {
+                        Text(stringResource(Res.string.invalid_api_token))
+                    }
+                },
                 visualTransformation = if (state.isTokenVisible) {
                     VisualTransformation.None
                 } else {
                     PasswordVisualTransformation()
                 },
-                keyboardOptions = KeyboardOptions(autoCorrect = false),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                 trailingIcon = {
                     IconButton(onClick = { onAction(SettingsAction.ToggleTokenVisibility) }) {
                         Icon(
-                            imageVector = if (state.isTokenVisible) {
-                                Icons.Default.VisibilityOff
-                            } else {
-                                Icons.Default.Visibility
-                            },
+                            imageVector = if (state.isTokenVisible) Icons.Default.VisibilityOff
+                                else Icons.Default.Visibility,
                             contentDescription = null,
                         )
                     }
@@ -120,12 +195,6 @@ fun SettingsScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Button(
-                    onClick = { onAction(SettingsAction.Save) },
-                    enabled = !state.isSaving,
-                ) {
-                    Text(stringResource(Res.string.save))
-                }
                 OutlinedButton(
                     onClick = { onAction(SettingsAction.TestConnection) },
                     enabled = !state.isTestRunning,

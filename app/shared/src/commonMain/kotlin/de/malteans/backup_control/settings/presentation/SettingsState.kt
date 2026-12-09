@@ -6,7 +6,13 @@ data class SettingsState(
     val apiToken: String = "",
     val isTokenVisible: Boolean = false,
     val isServerUrlValid: Boolean = true,
+    val isApiTokenValid: Boolean = true,
     val isSaving: Boolean = false,
     val isTestRunning: Boolean = false,
     val isTestSuccessful: Boolean? = null,
-)
+    val hasUnsavedChanges: Boolean = false,
+    val showDiscardChangesDialog: Boolean = false,
+) {
+    val canSave: Boolean
+        get() = hasUnsavedChanges && isServerUrlValid && isApiTokenValid && !isSaving
+}
