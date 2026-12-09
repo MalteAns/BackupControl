@@ -24,8 +24,23 @@
     <string name="command_executed_successfully">Command executed successfully</string>
     <string name="no_commands_found">No commands found</string>
 
+    <!-- Settings __________________________________________________________________________________________________ -->
+    <string name="settings">Settings</string>
+    <string name="server_url">Server URL</string>
+    <string name="api_token">API Token</string>
+    <string name="save">Save</string>
+    <string name="test_connection">Test Connection</string>
+    <string name="invalid_server_url">Invalid server URL</string>
+    <string name="invalid_api_token">API token must be at least 32 characters long</string>
+    <string name="open_settings">Open settings</string>
+    <string name="unsaved_changes_title">Unsaved changes</string>
+    <string name="unsaved_changes_desc">Your changes have not been saved yet. Do you want to discard them?</string>
+    <string name="discard">Discard</string>
+    <string name="close_dialog">Close dialog</string>
+
     <!-- Error Messages _________________________________________________________________________ -->
     <string name="server_not_started_desc">Server not started. Please contact the administrator.</string>
     <string name="server_error_desc">Server Error (%1$s). Please contact the administrator.</string>
     <string name="unexpected_error_desc">Unexpected Error (%1$s). Please contact the administrator.</string>
+    <string name="server_not_configured_desc">Server not configured. Open the settings to configure the server.</string>
 </resources>
