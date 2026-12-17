@@ -7,27 +7,35 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 /**
- * @param logLines consists of the first line with the timestamp of the start and then the last 17 lines which contain the statistics after a successful backup
+ * @param logLines the last lines of the log file. All statistics are parsed from whatever lines
+ * are present, also when the backup failed. The start timestamp is read from the second to last
+ * non-blank line, the end timestamp from the last non-blank line.
  */
 fun parseRsyncLog(fileName: String, logLines: MutableList<String>): Backup {
-    val isFailed = logLines.any { it.contains("Backup failed") }
     val validLines = logLines.filter { it.isNotBlank() }
+
+    val success = when {
+        logLines.any { it.contains("Backup failed") } -> false
+        logLines.any { it.contains("Backup completed successfully") } -> true
+        else -> null
+    }
 
     // Helper to extract dates from either "2026/09/27 01:02:09" OR "Sun 27 Sep 01:02:09 CEST 2026"
     fun extractDate(line: String?): LocalDateTime? {
         if (line == null) return null
-        val formatter = DateTimeFormatter.ofPattern("EEE [ ]d MMM HH:mm:ss zzz yyyy")
+        val formatter = DateTimeFormatter.ofPattern("EEE [ ]d MMM HH:mm:ss zzz yyyy", Locale.ENGLISH)
         return runCatching {
             ZonedDateTime.parse(line, formatter).toLocalDateTime()
         }.getOrNull()
     }
 
-    // 1. Parse Datetime (Strictly from the first line)
-    val parsedStartTime = extractDate(validLines[validLines.size - 2])
+    // 1. Parse Datetime (Strictly from the second to last line)
+    val parsedStartTime = extractDate(validLines.getOrNull(validLines.size - 2))
 
-    // 2. Parse Duration (Difference between first and last line)
+    // 2. Parse Duration (Difference between second to last and last line)
     val endDatetime = extractDate(validLines.lastOrNull())
 
     val computedDuration = if (parsedStartTime != null && endDatetime != null) {
@@ -35,17 +43,7 @@ fun parseRsyncLog(fileName: String, logLines: MutableList<String>): Backup {
         (endDatetime.toEpochSecond(zoneOffset) - parsedStartTime.toEpochSecond(zoneOffset)).toInt()
     } else null
 
-    // 3. Early return if backup failed
-    if (isFailed) {
-        return Backup(
-            fileName = fileName,
-            startTime = parsedStartTime?.toKotlinLocalDateTime(),
-            success = false,
-            duration = computedDuration
-        )
-    }
-
-    // 4. Full parse if backup succeeded
+    // 3. Parse all statistics, no matter if the backup succeeded or failed
     fun String.toCleanLong(): Long = this.replace(",", "").toLongOrNull() ?: 0L
     fun String.toCleanInt(): Int = this.replace(",", "").substringBefore('.').toIntOrNull() ?: 0
 
@@ -83,6 +81,10 @@ fun parseRsyncLog(fileName: String, logLines: MutableList<String>): Backup {
         return FileDistribution(regCount, dirCount, linkCount)
     }
 
+    // Matches both "sent 1 bytes  received 2 bytes  3.00 bytes/sec" (success)
+    // and "sent 1 bytes  received 2 bytes  total size 0" (rsync failure summary)
+    val bytesLineRegex = """sent\s+([\d,]+)\s+bytes\s+received\s+([\d,]+)\s+bytes(?:\s+([\d.,]+)\s+bytes/sec)?""".toRegex()
+
     validLines.forEach { line ->
         when {
             line.contains("Number of files:") -> totalFiles = parseFileDistribution(line)
@@ -94,12 +96,14 @@ fun parseRsyncLog(fileName: String, logLines: MutableList<String>): Backup {
                 totalSize = """size:\s*([\d,]+)""".toRegex().find(line)?.groupValues?.get(1)?.toCleanLong()
             line.contains("Total transferred file size:") ->
                 transSize = """size:\s*([\d,]+)""".toRegex().find(line)?.groupValues?.get(1)?.toCleanLong()
-            line.contains("bytes/sec") -> {
-                val match = """sent\s+([\d,]+)\s+bytes\s+received\s+([\d,]+)\s+bytes\s+([\d.,]+)\s+bytes/sec""".toRegex().find(line)
+            bytesLineRegex.containsMatchIn(line) -> {
+                val match = bytesLineRegex.find(line)
                 match?.let {
                     bytesSent = it.groupValues[1].toCleanLong()
                     bytesReceived = it.groupValues[2].toCleanLong()
-                    bytesPerSec = it.groupValues[3].toCleanInt()
+                    it.groupValues.getOrNull(3)?.takeIf(String::isNotBlank)?.let { value ->
+                        bytesPerSec = value.toCleanInt()
+                    }
                 }
             }
             line.contains("speedup is") ->
@@ -110,7 +114,7 @@ fun parseRsyncLog(fileName: String, logLines: MutableList<String>): Backup {
     return Backup(
         fileName = fileName,
         startTime = parsedStartTime?.toKotlinLocalDateTime(),
-        success = true,
+        success = success,
         duration = computedDuration,
         totalFiles = totalFiles,
         createdFiles = createdFiles,

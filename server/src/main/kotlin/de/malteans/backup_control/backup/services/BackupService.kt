@@ -32,7 +32,12 @@ interface BackupService {
 class BackupServiceImpl(
     private val database: Database,
 ) : BackupService {
-    
+
+    private companion object {
+        // Read more than just the ~17 statistics lines so that partial statistics of failed backups are captured too
+        const val LOG_LINES_TO_READ = 100
+    }
+
     override suspend fun getBackups(): Result<List<Backup>> = runCatching {
         transaction(database) {
             BackupsTable
@@ -131,7 +136,7 @@ class BackupServiceImpl(
     }
 
     override suspend fun insertBackup(logFilePath: String): Result<Unit> = runCatching {
-        val logText = readLastNLines(logFilePath, 20)
+        val logText = readLastNLines(logFilePath, LOG_LINES_TO_READ)
 
         val fileName = logFilePath.substringAfterLast('/')
         val backup = parseRsyncLog(fileName, logText)
