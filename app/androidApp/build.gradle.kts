@@ -25,6 +25,7 @@ dependencies {
 android {
     namespace = "de.malteans.backup_control"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = libs.versions.applicationId.get()

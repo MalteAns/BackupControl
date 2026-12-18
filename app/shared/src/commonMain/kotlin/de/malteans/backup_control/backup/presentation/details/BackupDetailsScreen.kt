@@ -1,7 +1,6 @@
 package de.malteans.backup_control.backup.presentation.details
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridConfigurationScope
 import androidx.compose.foundation.layout.GridScope
@@ -53,7 +52,6 @@ fun BackupDetailsScreenRoot(
     )
 }
 
-@OptIn(ExperimentalGridApi::class)
 @Composable
 fun BackupDetailsScreen(
     state: BackupDetailsState,
@@ -97,7 +95,6 @@ fun BackupDetailsScreen(
 }
 
 @Composable
-@OptIn(ExperimentalGridApi::class)
 private fun GeneralInfoCard(
     startTime: String,
     success: Boolean?,
@@ -112,7 +109,6 @@ private fun GeneralInfoCard(
 }
 
 @Composable
-@OptIn(ExperimentalGridApi::class)
 private fun FileDistributionCard(
     totalFiles: FileDistributionUi,
     createdFiles: FileDistributionUi,
@@ -142,7 +138,6 @@ private fun FileDistributionCard(
 }
 
 @Composable
-@OptIn(ExperimentalGridApi::class)
 private fun DetailedInformationCard(
     transferredRegularFiles: String,
     transferredFileSize: String,
@@ -169,7 +164,6 @@ private fun DetailedInformationCard(
 
 
 @Composable
-@OptIn(ExperimentalGridApi::class)
 private fun BackupDetailsCard(
     gridConfig: GridConfigurationScope.() -> Unit = {
         column(GridTrackSize.MaxContent)
