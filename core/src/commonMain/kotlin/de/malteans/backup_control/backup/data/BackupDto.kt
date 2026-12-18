@@ -1,5 +1,6 @@
 package de.malteans.backup_control.backup.data
 
+import de.malteans.backup_control.backup.domain.BackupStatus
 import de.malteans.backup_control.backup.domain.FileDistribution
 import kotlinx.serialization.Serializable
 
@@ -8,7 +9,7 @@ data class BackupDto(
     val uuid: String,
     val startTime: String?,
     val fileName: String,
-    val success: Boolean?,
+    val status: BackupStatus?,
     val duration: Int?,
     val totalFiles: FileDistribution?,
     val createdFiles: FileDistribution?,

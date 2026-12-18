@@ -24,6 +24,28 @@ val module = module {
         )
 
         transaction(database) {
+            // Custom migration: rename 'success' (bool) column to 'status' (varchar).
+            // SQLite cannot ALTER column types, so we add the new column, transform the data,
+            // then drop the old one. This must run before Exposed's auto-migration.
+            val successColumnExists = exec("SELECT COUNT(*) FROM pragma_table_info('backups') WHERE name = 'success'") { rs ->
+                rs.next()
+                rs.getInt(1) > 0
+            } ?: false
+
+            if (successColumnExists) {
+                exec("ALTER TABLE backups ADD COLUMN status VARCHAR(50) NULL")
+                exec(
+                    """
+                    UPDATE backups SET status = CASE
+                        WHEN success = 1 THEN 'SUCCESS'
+                        WHEN success = 0 THEN 'ERROR'
+                        ELSE NULL
+                    END
+                    """.trimIndent()
+                )
+                exec("ALTER TABLE backups DROP COLUMN success")
+            }
+
             MigrationUtils.statementsRequiredForDatabaseMigration(
                 BackupsTable, FileDistributionTable,
                 CommandTable,

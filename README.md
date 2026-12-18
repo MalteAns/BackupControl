@@ -9,6 +9,7 @@ Multiplatform application and server to supervise a backup server
 ### Suggested file structure:
 ```text
 backupControl
+├── backup.sh                   ⬅ Script that does the backups
 ├── backupControl-server.jar    ⬅ ShadowJar generated from this repository
 ├── backupControl.db            ⬅ TBD: Should be auto-generated, if not exist (not working yet)
 ├── commands.json               ⬅ See below for template
@@ -19,6 +20,50 @@ backupControl
 ```
 
 ### File templates:
+#### backup.sh
+```shell
+#!/bin/bash
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Paths
+LOG_FILE="/YOUR/PATH/TO/backup.log" # Log file path
+LOG_FILES_DIR="/YOUR/PATH/TO/logs"  # Log files dir path
+
+# Starting WG connection
+wg-quick up /etc/wireguard/home.conf
+if \[ $? -eq 0 \]; then
+    echo "WireGuard connection successful" >> "$LOG_FILE"
+else
+    echo "WireGuard connection failed" >> "$LOG_FILE"
+fi
+sleep 3
+
+# Start timestamp
+START_TIME="$(date)"
+
+# Run rsync with reduced verbosity and log only errors and summary
+rsync -azv --info=STATS2 --log-file="$LOG_FILE" root@mainServer:/mnt/nas/ /mnt/backup/
+RSYNC_EXIT_CODE=$?
+
+# Check the exit status of the rsync command
+if \[ $RSYNC_EXIT_CODE -eq 0 \]; then
+    echo "Backup completed successfully" >> "$LOG_FILE"
+else
+    echo "Backup failed" >> "$LOG_FILE"
+fi
+
+echo "$START_TIME" >> "$LOG_FILE"
+echo "$(date)" >> "$LOG_FILE"
+
+wg-quick down /etc/wireguard/home.conf
+
+# Move log file into logs directory
+current_date=$(date +"%Y-%m-%d")
+mkdir -p "$LOG_FILES_DIR"
+chown <USER>:<USER_GROUP> "$LOG_FILE"
+mv "$LOG_FILE" "/YOUR/PATH/TO/${current_date}_backup.log"
+```
+
 #### commands.json
 ```json
 {

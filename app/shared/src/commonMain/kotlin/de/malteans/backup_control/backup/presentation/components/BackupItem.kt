@@ -5,6 +5,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import backupcontrol.app.shared.generated.resources.Res
 import backupcontrol.app.shared.generated.resources.duration
 import de.malteans.backup_control.backup.domain.Backup
+import de.malteans.backup_control.backup.domain.BackupStatus
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -22,11 +24,15 @@ fun BackupItem(
 ) {
     ElevatedCard(
         onClick = onClick,
-        enabled = backup.success != null,
-        colors = when (backup.success) {
-            false -> CardDefaults.elevatedCardColors(
+        enabled = backup.status != null,
+        colors = when (backup.status) {
+            BackupStatus.ERROR -> CardDefaults.elevatedCardColors(
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 contentColor = MaterialTheme.colorScheme.onErrorContainer
+            )
+            BackupStatus.WARNING -> CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
             )
             else -> CardDefaults.elevatedCardColors()
         },
@@ -41,9 +47,10 @@ fun BackupItem(
             },
             leadingContent = {
                 Icon(
-                    imageVector = when (backup.success) {
-                        true -> Icons.Outlined.CheckCircle
-                        false -> Icons.Outlined.ErrorOutline
+                    imageVector = when (backup.status) {
+                        BackupStatus.SUCCESS -> Icons.Outlined.CheckCircle
+                        BackupStatus.WARNING -> Icons.Outlined.Warning
+                        BackupStatus.ERROR -> Icons.Outlined.ErrorOutline
                         null -> Icons.Outlined.HourglassEmpty
                     },
                     contentDescription = null

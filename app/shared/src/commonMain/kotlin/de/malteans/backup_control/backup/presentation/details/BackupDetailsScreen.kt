@@ -1,13 +1,6 @@
 package de.malteans.backup_control.backup.presentation.details
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Grid
-import androidx.compose.foundation.layout.GridConfigurationScope
-import androidx.compose.foundation.layout.GridScope
-import androidx.compose.foundation.layout.GridTrackSize
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -19,6 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.malteans.backup_control.backup.domain.Backup
+import de.malteans.backup_control.backup.domain.BackupStatus
 import de.malteans.backup_control.backup.domain.FileDistribution
 import de.malteans.backup_control.backup.presentation.components.formatByteSize
 import de.malteans.backup_control.backup.presentation.components.formatDuration
@@ -72,7 +66,7 @@ fun BackupDetailsScreen(
     ) {
         GeneralInfoCard(
             startTime = state.startTime,
-            success = state.success,
+            status = state.status,
             duration = state.duration.asString(),
         )
         BackupDetailsCard {
@@ -97,13 +91,21 @@ fun BackupDetailsScreen(
 @Composable
 private fun GeneralInfoCard(
     startTime: String,
-    success: Boolean?,
+    status: BackupStatus?,
     duration: String,
 ) = BackupDetailsCard {
     Text("Start:", maxLines = 1)
     Text(startTime, maxLines = 1)
-    Text("Success:", maxLines = 1)
-    Text(if (success == true) "Yes" else if (success == false) "No" else "Unknown", maxLines = 1)
+    Text("Status:", maxLines = 1)
+    Text(
+        when (status) {
+            BackupStatus.SUCCESS -> "Success"
+            BackupStatus.WARNING -> "Warning"
+            BackupStatus.ERROR -> "Error"
+            null -> "Unknown"
+        },
+        maxLines = 1
+    )
     Text("Duration:", maxLines = 1)
     Text(duration, maxLines = 1)
 }
@@ -196,7 +198,7 @@ fun BackupDetailsScreenPreview() {
         val backup = Backup(
             startTime = LocalDateTime(2026, 9, 29, 13, 12),
             fileName = "Backup.log",
-            success = true,
+            status = BackupStatus.SUCCESS,
             duration = 350,
             totalFiles = FileDistribution(
                 regularFiles = 2310,
@@ -231,7 +233,7 @@ fun BackupDetailsScreenPreview() {
 
                     startTime = backup.startTime?.toString()?.replace("T", " ") ?: "—",
                     fileName = backup.fileName,
-                    success = backup.success,
+                    status = backup.status,
                     duration = backup.duration?.formatDuration() ?: UiText.DynamicString("—"),
                     totalFileSize = backup.totalFileSize?.formatByteSize() ?: "—",
 

@@ -1,6 +1,7 @@
 package de.malteans.backup_control.backup.services.util
 
 import de.malteans.backup_control.backup.domain.Backup
+import de.malteans.backup_control.backup.domain.BackupStatus
 import de.malteans.backup_control.backup.domain.FileDistribution
 import kotlinx.datetime.toKotlinLocalDateTime
 import java.time.LocalDateTime
@@ -17,9 +18,14 @@ import java.util.*
 fun parseRsyncLog(fileName: String, logLines: MutableList<String>): Backup {
     val validLines = logLines.filter { it.isNotBlank() }
 
-    val success = when {
-        logLines.any { it.contains("Backup failed") } -> false
-        logLines.any { it.contains("Backup completed successfully") } -> true
+    val status = when {
+        logLines.any { it.contains("Backup completed successfully") } -> BackupStatus.SUCCESS
+        logLines.any { it.contains("Backup failed") } -> {
+            val hasRsyncWarning = logLines.any { it.contains("rsync warning:") }
+            val hasRsyncError = logLines.any { it.contains("rsync error:") }
+            if (hasRsyncWarning && !hasRsyncError) BackupStatus.WARNING else BackupStatus.ERROR
+        }
+        logLines.any { it.contains("rsync warning:") } -> BackupStatus.WARNING
         else -> null
     }
 
@@ -129,7 +135,7 @@ fun parseRsyncLog(fileName: String, logLines: MutableList<String>): Backup {
     return Backup(
         fileName = fileName,
         startTime = parsedStartTime?.toKotlinLocalDateTime(),
-        success = success,
+        status = status,
         duration = computedDuration,
         totalFiles = totalFiles,
         createdFiles = createdFiles,

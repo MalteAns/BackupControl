@@ -9,7 +9,7 @@ data class Backup(
     val uuid: String = Uuid.generateV7().toHexDashString(),
     val startTime: LocalDateTime? = null,
     val fileName: String,
-    val success: Boolean? = null,
+    val status: BackupStatus? = null,
     /** Duration in seconds */
     val duration: Int? = null,
     val totalFiles: FileDistribution? = null,

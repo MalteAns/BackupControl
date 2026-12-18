@@ -1,5 +1,6 @@
 package de.malteans.backup_control.backup.services.util
 
+import de.malteans.backup_control.backup.domain.BackupStatus
 import de.malteans.backup_control.backup.domain.FileDistribution
 import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
@@ -28,7 +29,7 @@ class ParseRsyncLogTest {
 
         val backup = parseRsyncLog("success.log", log)
 
-        assertEquals(true, backup.success)
+        assertEquals(BackupStatus.SUCCESS, backup.status)
         assertEquals(LocalDateTime(2026, 9, 27, 1, 2, 0), backup.startTime)
         assertEquals(9, backup.duration)
         assertEquals(FileDistribution(162412, 63543, 121), backup.totalFiles)
@@ -58,7 +59,7 @@ class ParseRsyncLogTest {
 
         val backup = parseRsyncLog("failed.log", log)
 
-        assertEquals(false, backup.success)
+        assertEquals(BackupStatus.ERROR, backup.status)
         assertEquals(LocalDateTime(2026, 9, 27, 1, 2, 0), backup.startTime)
         assertEquals(15, backup.duration)
         assertEquals(FileDistribution(162412, 63543, 121), backup.totalFiles)
@@ -86,7 +87,7 @@ class ParseRsyncLogTest {
 
         val backup = parseRsyncLog("failed-empty.log", log)
 
-        assertEquals(false, backup.success)
+        assertEquals(BackupStatus.ERROR, backup.status)
         assertEquals(LocalDateTime(2026, 9, 20, 1, 2, 0), backup.startTime)
         assertEquals(15, backup.duration)
         assertEquals(0L, backup.totalBytesSent)
@@ -98,7 +99,7 @@ class ParseRsyncLogTest {
     }
 
     @Test
-    fun `log without success or failure marker has unknown success but still parses statistics`() {
+    fun `log without success or failure marker has unknown status but still parses statistics`() {
         val log = """
             2026/09/27 01:02:09 [642163] Number of files: 10 (reg: 8, dir: 2, link: 0)
             Sun 27 Sep 01:02:00 CEST 2026
@@ -107,7 +108,7 @@ class ParseRsyncLogTest {
 
         val backup = parseRsyncLog("unknown.log", log)
 
-        assertNull(backup.success)
+        assertNull(backup.status)
         assertEquals(LocalDateTime(2026, 9, 27, 1, 2, 0), backup.startTime)
         assertEquals(5, backup.duration)
         assertEquals(FileDistribution(8, 2, 0), backup.totalFiles)
@@ -131,7 +132,7 @@ class ParseRsyncLogTest {
 
         val backup = parseRsyncLog("2026-12-03_log-backup.txt", log)
 
-        assertEquals(false, backup.success)
+        assertEquals(BackupStatus.ERROR, backup.status)
         assertEquals(LocalDateTime(2026, 12, 3, 1, 0, 4), backup.startTime)
         assertEquals(1370, backup.duration)
         assertEquals(1217362056L, backup.totalBytesReceived)
@@ -144,5 +145,78 @@ class ParseRsyncLogTest {
         assertNull(backup.transferredFileSize)
         assertNull(backup.bytesPerSecond)
         assertNull(backup.speedup)
+    }
+
+    @Test
+    fun `backup with rsync warning and old 'Backup failed' marker is classified as WARNING`() {
+        // Simulates the production log from 2026-12-13: rsync exited with code 24 (files vanished),
+        // the old backup.sh wrote "Backup failed" because it only checked for exit code 0.
+        // The parser should recognise this as a warning, not an error.
+        val log = """
+            WireGuard connection successful
+            2026/12/13 01:04:45 [806354] Number of files: 294,499 (reg: 210,136, dir: 84,237, link: 126)
+            2026/12/13 01:04:45 [806354] Number of created files: 31 (reg: 21, dir: 10)
+            2026/12/13 01:04:45 [806354] Number of deleted files: 0
+            2026/12/13 01:04:45 [806354] Number of regular files transferred: 90
+            2026/12/13 01:04:45 [806354] Total file size: 183,950,499,091 bytes
+            2026/12/13 01:04:45 [806354] Total transferred file size: 1,554,996,721 bytes
+            2026/12/13 01:04:45 [806354] Total bytes sent: 1,090,277
+            2026/12/13 01:04:45 [806354] Total bytes received: 313,049,461
+            2026/12/13 01:04:45 [806354] sent 1,090,277 bytes  received 313,049,461 bytes  1,119,927.76 bytes/sec
+            2026/12/13 01:04:45 [806354] total size is 183,950,499,091  speedup is 585.57
+            2026/12/13 01:04:45 [806352] rsync warning: some files vanished before they could be transferred (code 24) at main.c(1956) [generator=3.5.0]
+            Backup failed
+            Sun 13 Dec 01:00:05 CET 2026
+            Sun 13 Dec 01:04:45 CET 2026
+        """.trimIndent().split("\n").toMutableList()
+
+        val backup = parseRsyncLog("2026-12-13_log-backup.txt", log)
+
+        assertEquals(BackupStatus.WARNING, backup.status)
+        assertEquals(LocalDateTime(2026, 12, 13, 1, 0, 5), backup.startTime)
+        assertEquals(280, backup.duration)
+        assertEquals(FileDistribution(210136, 84237, 126), backup.totalFiles)
+        assertEquals(FileDistribution(21, 10, 0), backup.createdFiles)
+        assertEquals(FileDistribution(0, 0, 0), backup.deletedFiles)
+        assertEquals(90, backup.transferredRegularFiles)
+        assertEquals(183950499091L, backup.totalFileSize)
+        assertEquals(1554996721L, backup.transferredFileSize)
+        assertEquals(1090277L, backup.totalBytesSent)
+        assertEquals(313049461L, backup.totalBytesReceived)
+        assertEquals(1119927, backup.bytesPerSecond)
+        assertEquals(585, backup.speedup)
+    }
+
+    @Test
+    fun `backup with new 'Backup completed with warnings' marker is classified as WARNING`() {
+        // Simulates a log written by the updated backup.sh that checks rsync exit codes.
+        val log = """
+            2026/12/13 01:04:45 [806354] Number of files: 294,499 (reg: 210,136, dir: 84,237, link: 126)
+            2026/12/13 01:04:45 [806354] sent 1,090,277 bytes  received 313,049,461 bytes  1,119,927.76 bytes/sec
+            2026/12/13 01:04:45 [806352] rsync warning: some files vanished before they could be transferred (code 24) at main.c(1956) [generator=3.5.0]
+            Backup completed with warnings
+            Sun 13 Dec 01:00:05 CET 2026
+            Sun 13 Dec 01:04:45 CET 2026
+        """.trimIndent().split("\n").toMutableList()
+
+        val backup = parseRsyncLog("2026-12-13_log-backup.txt", log)
+
+        assertEquals(BackupStatus.WARNING, backup.status)
+    }
+
+    @Test
+    fun `backup with rsync warning and rsync error is classified as ERROR`() {
+        // If both warning and error lines are present, the error takes precedence.
+        val log = """
+            2026/12/13 01:04:45 [806354] rsync warning: some files vanished before they could be transferred (code 24) at main.c(1956) [generator=3.5.0]
+            2026/12/13 01:04:45 [806354] rsync error: error in rsync protocol data stream (code 12) at io.c(232) [sender=3.4.1]
+            Backup failed
+            Sun 13 Dec 01:00:05 CET 2026
+            Sun 13 Dec 01:04:45 CET 2026
+        """.trimIndent().split("\n").toMutableList()
+
+        val backup = parseRsyncLog("mixed.log", log)
+
+        assertEquals(BackupStatus.ERROR, backup.status)
     }
 }

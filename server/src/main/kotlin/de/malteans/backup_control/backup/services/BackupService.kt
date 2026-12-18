@@ -4,6 +4,7 @@ import de.malteans.backup_control.ServerConstants
 import de.malteans.backup_control.backup.db.BackupsTable
 import de.malteans.backup_control.backup.db.FileDistributionTable
 import de.malteans.backup_control.backup.domain.Backup
+import de.malteans.backup_control.backup.domain.BackupStatus
 import de.malteans.backup_control.backup.domain.FileDistribution
 import de.malteans.backup_control.backup.services.util.parseRsyncLog
 import de.malteans.backup_control.backup.services.util.readLastNLines
@@ -94,7 +95,7 @@ class BackupServiceImpl(
                         uuid = row[BackupsTable.uuid],
                         startTime = row[BackupsTable.startTime]?.toKotlinLocalDateTime(),
                         fileName = row[BackupsTable.fileName],
-                        success = row[BackupsTable.success],
+                        status = row[BackupsTable.status]?.let { BackupStatus.valueOf(it) },
                         duration = row[BackupsTable.duration],
                         totalFiles = totalFiles,
                         createdFiles = createdFiles,
@@ -165,7 +166,7 @@ class BackupServiceImpl(
                 insert[BackupsTable.startTime] = backup.startTime?.let { LocalDateTime.parse(it.toString()) }
 
                 insert[BackupsTable.fileName] = backup.fileName
-                insert[BackupsTable.success] = backup.success
+                insert[BackupsTable.status] = backup.status?.name
                 insert[BackupsTable.duration] = backup.duration
                 insert[BackupsTable.totalFiles] = totalFilesUuid
                 insert[BackupsTable.createdFiles] = createdFilesUuid
