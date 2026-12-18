@@ -18,6 +18,7 @@ import backupcontrol.app.shared.generated.resources.regular_files
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FileDistributionTags(
     distribution: FileDistributionUi,
