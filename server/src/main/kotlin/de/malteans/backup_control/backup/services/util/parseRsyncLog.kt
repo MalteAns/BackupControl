@@ -85,6 +85,15 @@ fun parseRsyncLog(fileName: String, logLines: MutableList<String>): Backup {
     // and "sent 1 bytes  received 2 bytes  total size 0" (rsync failure summary)
     val bytesLineRegex = """sent\s+([\d,]+)\s+bytes\s+received\s+([\d,]+)\s+bytes(?:\s+([\d.,]+)\s+bytes/sec)?""".toRegex()
 
+    // Matches failure lines like
+    // "rsync: connection unexpectedly closed (1212624909 bytes received so far) [receiver]".
+    // The log is written on the receiving side of a pull (see backup script): the local [receiver]
+    // and [generator] processes each count the bytes they read from the connection before it
+    // dropped, so their values are summed into totalBytesReceived. [sender] lines describe the
+    // remote side of the pull and are ignored.
+    val partialBytesRegex =
+        """connection unexpectedly closed \(([\d,]+) bytes received so far\) \[(receiver|generator)]""".toRegex()
+
     validLines.forEach { line ->
         when {
             line.contains("Number of files:") -> totalFiles = parseFileDistribution(line)
@@ -104,6 +113,12 @@ fun parseRsyncLog(fileName: String, logLines: MutableList<String>): Backup {
                     it.groupValues.getOrNull(3)?.takeIf(String::isNotBlank)?.let { value ->
                         bytesPerSec = value.toCleanInt()
                     }
+                }
+            }
+            partialBytesRegex.containsMatchIn(line) -> {
+                val match = partialBytesRegex.find(line)
+                match?.let {
+                    bytesReceived = (bytesReceived ?: 0L) + it.groupValues[1].toCleanLong()
                 }
             }
             line.contains("speedup is") ->

@@ -112,4 +112,37 @@ class ParseRsyncLogTest {
         assertEquals(5, backup.duration)
         assertEquals(FileDistribution(8, 2, 0), backup.totalFiles)
     }
+
+    @Test
+    fun `failed backup mid-transfer sums the partial byte counters from the connection error lines`() {
+        // Tail of a real production log: rsync died mid-transfer and never printed a statistics
+        // block, only the connection error lines carrying partial byte counters.
+        val log = """
+            2026/12/03 01:03:13 [145755] >f+++++++++ nextcloud/data/malte/files_trashbin/files/.env.d1796212305
+            2026/12/03 01:22:53 [145755] rsync: connection unexpectedly closed (1212624909 bytes received so far) [receiver]
+            2026/12/03 01:22:54 [145755] rsync error: error in rsync protocol data stream (code 12) at io.c(285) [receiver=3.5.0]
+            2026/12/03 01:22:54 [145752] rsync: connection unexpectedly closed (4737147 bytes received so far) [generator]
+            2026/12/03 01:22:54 [145752] rsync error: unexplained error (code 255) at io.c(285) [generator=3.5.0]
+            2026/12/03 01:22:54 [145752] rsync: [generator] write error: Broken pipe (32)
+            Backup failed
+            Thu  3 Dec 01:00:04 CET 2026
+            Thu  3 Dec 01:22:54 CET 2026
+        """.trimIndent().split("\n").toMutableList()
+
+        val backup = parseRsyncLog("2026-12-03_log-backup.txt", log)
+
+        assertEquals(false, backup.success)
+        assertEquals(LocalDateTime(2026, 12, 3, 1, 0, 4), backup.startTime)
+        assertEquals(1370, backup.duration)
+        assertEquals(1217362056L, backup.totalBytesReceived)
+        assertNull(backup.totalBytesSent)
+        assertNull(backup.totalFiles)
+        assertNull(backup.createdFiles)
+        assertNull(backup.deletedFiles)
+        assertNull(backup.transferredRegularFiles)
+        assertNull(backup.totalFileSize)
+        assertNull(backup.transferredFileSize)
+        assertNull(backup.bytesPerSecond)
+        assertNull(backup.speedup)
+    }
 }
