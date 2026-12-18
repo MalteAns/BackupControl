@@ -26,7 +26,7 @@ object HttpClientFactory {
                         AnsLog.i("HttpClient", message)
                     }
                 }
-                level = LogLevel.ALL
+                level = LogLevel.INFO
             }
             defaultRequest {
                 contentType(ContentType.Application.Json)

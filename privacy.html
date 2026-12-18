@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Datenschutzerklärung und Privacy Policy für Backup Control">
+  <meta name="color-scheme" content="light dark">
+  <title>Backup Control – Datenschutz / Privacy</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #ffffff;
+      --text: #172b4d;
+      --muted: #52606d;
+      --link: #075aa8;
+      --border: #cbd2d9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #121212;
+        --text: #f1f3f5;
+        --muted: #c2c7cc;
+        --link: #8ab4f8;
+        --border: #495057;
+      }
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+    }
+
+    header,
+    main {
+      box-sizing: border-box;
+      width: calc(100% - 2rem);
+      max-width: 46rem;
+      margin-inline: auto;
+    }
+
+    header {
+      padding-block: 2rem 1rem;
+    }
+
+    main {
+      padding-bottom: 3rem;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      line-height: 1.25;
+    }
+
+    p,
+    li {
+      max-width: 70ch;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    a {
+      color: var(--link);
+      text-underline-offset: 0.15em;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--link);
+      outline-offset: 3px;
+    }
+
+    address {
+      font-style: normal;
+    }
+
+    section + section {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media print {
+      :root {
+        --background: #ffffff;
+        --text: #000000;
+        --muted: #333333;
+        --link: #000000;
+        --border: #999999;
+      }
+
+      nav {
+        display: none;
+      }
+
+      header,
+      main {
+        width: auto;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Backup Control</h1>
+    <nav aria-label="Sprachwahl / Language selection">
+      <a href="#datenschutzerklaerung" lang="de">Deutsch</a>
+      <a href="#privacy-policy" lang="en">English</a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <section id="datenschutzerklaerung" lang="de" aria-labelledby="datenschutz-title">
+      <h2 id="datenschutz-title">Datenschutzerklärung für Backup Control</h2>
+      <p>
+        Diese Datenschutzerklärung informiert Sie über die Verarbeitung personenbezogener
+        Daten beim Besuch dieser Website, bei der Kontaktaufnahme mit mir und bei der
+        Nutzung von Backup Control (nachfolgend „App“).
+      </p>
+
+      <h3>1. Verantwortlicher</h3>
+      <p>
+        Verantwortlich für die Datenverarbeitung, die ich im Zusammenhang mit der
+        Bereitstellung der App, dieser Website und der Kommunikation mit Ihnen selbst
+        vornehme, ist:
+      </p>
+      <address>
+        Malte Arians<br>
+        E-Mail: <a href="mailto:development@malteans.de">development@malteans.de</a>
+      </address>
+
+      <h3>2. Datenverarbeitung in der App</h3>
+
+      <h4>Lokale Einstellungen und App-Inhalte</h4>
+      <p>
+        Die App speichert die von Ihnen eingegebene Server-URL im Klartext und den
+        API-Token verschlüsselt (AES-256-GCM; der Schlüssel liegt im Android-Keystore-System
+        und verlässt das Gerät nicht) in den lokalen App-Einstellungen. Zur Darstellung und
+        Ausführung der Funktionen verarbeitet sie außerdem vom konfigurierten Server
+        bereitgestellte Backup- und Befehlerinformationen. Je nach den vom Server
+        bereitgestellten Daten können dies beispielsweise Namen, Dauern, Verzeichnisse,
+        Dateilinks und Statusinformationen sein.
+      </p>
+      <p>
+        Sie können lokale App-Daten über die Systemeinstellungen Ihres Geräts löschen. Auch
+        eine Deinstallation entfernt lokale App-Daten. Auf dem konfigurierten Server
+        gespeicherte Daten werden dadurch nicht gelöscht.
+      </p>
+      <p>
+        Die App enthält keine Analyse-, Tracking- oder Absturzmeldedienste. Sämtliche
+        Netzwerkkommunikation der App findet ausschließlich mit dem von Ihnen konfigurierten
+        Server statt; es werden keine Daten an mich oder an dritte Dienste übermittelt. Der
+        <a href="https://github.com/MalteAns/BackupControl" rel="noopener noreferrer">Quellcode der App</a>
+        ist öffentlich einsehbar.
+      </p>
+
+      <h4>Kommunikation mit dem konfigurierten Server</h4>
+      <p>
+        Bei Verbindungstests, dem Abruf von Backup-Informationen und der Ausführung von
+        Befehlen benötigt die App Internetzugriff. Dabei übermittelt die App die für den
+        jeweiligen Vorgang erforderlichen Authentifizierungs- und Anfragedaten an den von
+        Ihnen konfigurierten Server und empfängt dessen Antworten. Für die Verarbeitung auf
+        diesem Server ist dessen Betreiber verantwortlich; es gelten dessen eigene
+        Datenschutzinformationen.
+      </p>
+      <p>
+        Die App akzeptiert ausschließlich HTTPS-Adressen; unverschlüsselte
+        HTTP-Verbindungen können nicht konfiguriert werden.
+      </p>
+
+      <h4>Android-Systembackups</h4>
+      <p>
+        Die App erlaubt Android-Systembackups derzeit. Wenn Sie Auto Backup oder eine
+        Geräte-zu-Gerät-Übertragung verwenden, können lokale App-Daten abhängig von Ihrer
+        Geräte- und Kontoconfiguration gesichert oder auf ein anderes Gerät übertragen
+        werden. Der Verschlüsselungsschlüssel für den API-Token ist gerätegebunden im
+        Android-Keystore gespeichert und wird nicht mitgesichert; auf ein anderes Gerät
+        übertragene Tokendaten sind daher dort nicht verwendbar. Hierfür sind der jeweilige
+        Geräte- oder Kontoanbieter und dessen Datenschutzbestimmungen maßgeblich.
+      </p>
+
+      <h3>3. Bereitstellung dieser Website</h3>
+      <p>
+        Diese Website verwendet keine Cookies und keine Analyse- oder Tracking-Dienste. Es
+        werden keine externen Skripte oder Schriftarten geladen.
+      </p>
+      <p>
+        Diese Website wird auf einem von mir selbst betriebenen Server bereitgestellt; ein
+        externer Hosting-Anbieter ist nicht beteiligt. Beim Aufruf können in Server-Logdateien
+        technisch erforderliche Daten anfallen, insbesondere IP-Adresse, Datum und Uhrzeit
+        des Zugriffs, aufgerufene Seite sowie Browsertyp und Betriebssystem. Die Verarbeitung
+        dient der sicheren und stabilen Bereitstellung der Website sowie der Abwehr von
+        Missbrauch. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Sicherheitsrelevante
+        Logdaten werden gelöscht, sobald sie für die Aufklärung oder Abwehr eines konkreten
+        Vorfalls nicht mehr erforderlich sind.
+      </p>
+
+      <h3>4. Kontaktaufnahme per E-Mail</h3>
+      <p>
+        Wenn Sie mir per E-Mail schreiben, verarbeite ich Ihre E-Mail-Adresse, den Inhalt
+        Ihrer Nachricht und die von Ihnen mitgeteilten Daten zur Bearbeitung Ihrer Anfrage.
+        Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, sofern Ihre Anfrage mit einem
+        Vertrag zusammenhängt, im Übrigen Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes
+        Interesse liegt in der Beantwortung Ihrer Anfrage. Nachrichten werden gelöscht,
+        sobald sie für die Bearbeitung nicht mehr erforderlich sind und keine gesetzlichen
+        Aufbewahrungspflichten entgegenstehen.
+      </p>
+      <p>
+        Für den Versand und Empfang von E-Mails setze ich den Anbieter Strato
+        (Strato AG, Berlin) ein, der Ihre Daten dabei als technischer Dienstleister
+        verarbeitet. Es gilt die
+        <a href="https://www.strato.de/datenschutz/" rel="noopener noreferrer">Datenschutzerklärung von Strato</a>.
+      </p>
+
+      <h3>5. Google Play und externe Dienste</h3>
+      <p>
+        Wenn Sie die App über Google Play beziehen, verarbeitet Google dabei Daten in eigener
+        datenschutzrechtlicher Verantwortung. Soweit mir über die Play Console technische
+        Berichte oder Support-Informationen bereitgestellt werden, verarbeite ich diese zur
+        Fehleranalyse, Sicherheit und Bereitstellung der App. Rechtsgrundlage ist Art. 6
+        Abs. 1 lit. f DSGVO. Es gilt außerdem die
+        <a href="https://policies.google.com/privacy?hl=de" rel="noopener noreferrer">Datenschutzerklärung von Google</a>.
+      </p>
+
+      <h3>6. Empfänger und Übermittlungen in Drittländer</h3>
+      <p>
+        Externe Empfänger können insbesondere mein E-Mail-Anbieter (Strato AG, Berlin),
+        Google (soweit Sie die App über Google Play beziehen) und der Betreiber des von
+        Ihnen konfigurierten Servers sein. Diese Website wird auf einem selbst betriebenen
+        Server ohne externen Hosting-Anbieter bereitgestellt. Eine Übermittlung
+        personenbezogener Daten in Staaten außerhalb der Europäischen Union oder des
+        Europäischen Wirtschaftsraums erfolgt nur, soweit sie für den jeweiligen Dienst
+        erforderlich ist und die gesetzlichen Voraussetzungen erfüllt sind.
+        Informationen zu den konkreten Empfängern und gegebenenfalls bestehenden Garantien
+        nach Art. 46 DSGVO erhalten Sie auf Anfrage über die oben genannte E-Mail-Adresse.
+      </p>
+
+      <h3>7. Ihre Rechte</h3>
+      <p>
+        Im Rahmen der gesetzlichen Voraussetzungen haben Sie das Recht auf Auskunft
+        (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO),
+        Einschränkung der Verarbeitung (Art. 18 DSGVO), Datenübertragbarkeit
+        (Art. 20 DSGVO) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter
+        Interessen (Art. 21 DSGVO).
+      </p>
+      <p>
+        Sie haben außerdem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu
+        beschweren (Art. 77 DSGVO), insbesondere in dem Mitgliedstaat Ihres gewöhnlichen
+        Aufenthaltsorts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes.
+        Zur Ausübung Ihrer Rechte genügt eine Nachricht an die oben genannte E-Mail-Adresse.
+      </p>
+
+      <p class="meta">
+        Stand: <time datetime="2026-12-18">18. Dezember 2026</time>
+      </p>
+    </section>
+
+    <section id="privacy-policy" lang="en" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Privacy Policy for Backup Control</h2>
+      <p>
+        This privacy policy explains the processing of personal data when you visit this
+        website, contact me, or use Backup Control (the “App”).
+      </p>
+
+      <h3>1. Controller</h3>
+      <p>
+        The controller for processing that I carry out myself in connection with providing
+        the App, this website, and communicating with you is:
+      </p>
+      <address>
+        Malte Arians<br>
+        Email: <a href="mailto:development@malteans.de">development@malteans.de</a>
+      </address>
+
+      <h3>2. Data Processing in the App</h3>
+
+      <h4>Local Settings and App Content</h4>
+      <p>
+        The App stores the server URL you enter in plain text and the API token encrypted
+        (AES-256-GCM; the key is held in the Android Keystore system and never leaves the
+        device) in local app settings. To display and perform its functions, it also
+        processes backup and command information supplied by the configured server.
+        Depending on the data supplied by the server, this can include names, durations,
+        directories, file links, and status information.
+      </p>
+      <p>
+        You can delete local app data through your device’s system settings. Uninstalling
+        the App also removes local app data. This does not delete data stored on the
+        configured server.
+      </p>
+      <p>
+        The App contains no analytics, tracking, or crash-reporting services. All of the
+        App’s network communication takes place exclusively with the server you configure;
+        no data is transmitted to me or to third-party services. The
+        <a href="https://github.com/MalteAns/BackupControl" rel="noopener noreferrer">source code of the App</a>
+        is publicly available.
+      </p>
+
+      <h4>Communication with the Configured Server</h4>
+      <p>
+        The App requires internet access for connection tests, retrieving backup
+        information, and executing commands. For these operations, it sends the required
+        authentication and request data to the server you configure and receives that
+        server’s responses. The operator of that server is responsible for processing on
+        it; its own privacy notices apply.
+      </p>
+      <p>
+        The App accepts HTTPS addresses only; unencrypted HTTP connections cannot be
+        configured.
+      </p>
+
+      <h4>Android System Backups</h4>
+      <p>
+        The App currently permits Android system backups. If you use Auto Backup or
+        device-to-device transfer, local app data may be backed up or transferred to
+        another device depending on your device and account configuration. The encryption
+        key for the API token is bound to the device in the Android Keystore and is not
+        included in backups; token data transferred to another device is therefore unusable
+        there. The relevant device or account provider and its privacy terms apply.
+      </p>
+
+      <h3>3. Provision of This Website</h3>
+      <p>
+        This website does not use cookies or analytics or tracking services. It does not
+        load external scripts or fonts.
+      </p>
+      <p>
+        This website is served from a server I operate myself; no external hosting provider
+        is involved. When you access this website, technically necessary data may be
+        recorded in server log files, including your IP address, the date and time of
+        access, the page requested, and your browser type and operating system. Processing
+        is necessary for the secure and stable provision of the website and for preventing
+        abuse. The legal basis is Article 6(1)(f) GDPR. Security-relevant log data is
+        deleted when it is no longer needed to investigate or defend against a specific
+        incident.
+      </p>
+
+      <h3>4. Contacting Me by Email</h3>
+      <p>
+        If you email me, I process your email address, the content of your message, and
+        any information you provide in order to handle your request. The legal basis is
+        Article 6(1)(b) GDPR where your request relates to a contract, and otherwise
+        Article 6(1)(f) GDPR. My legitimate interest is responding to your request.
+        Messages are deleted when they are no longer required for handling the request,
+        unless statutory retention obligations require otherwise.
+      </p>
+      <p>
+        I use the provider Strato (Strato AG, Berlin) for sending and receiving email,
+        which processes your data as a technical service provider. Strato’s
+        <a href="https://www.strato.de/datenschutz/" rel="noopener noreferrer">privacy policy</a>
+        applies.
+      </p>
+
+      <h3>5. Google Play and External Services</h3>
+      <p>
+        If you obtain the App through Google Play, Google processes data under its own
+        data-protection responsibility. Where I receive technical reports or support
+        information through Play Console, I process it for troubleshooting, security, and
+        provision of the App. The legal basis is Article 6(1)(f) GDPR. Google’s
+        <a href="https://policies.google.com/privacy?hl=en" rel="noopener noreferrer">Privacy Policy</a>
+        also applies.
+      </p>
+
+      <h3>6. Recipients and Transfers to Third Countries</h3>
+      <p>
+        External recipients may include my email provider (Strato AG, Berlin), Google
+        (where you obtain the App via Google Play), and the operator of the server you
+        configure. This website is served from a self-operated server without an external
+        hosting provider. Personal data is transferred to countries outside the European
+        Union or the European Economic Area only where necessary for the relevant service
+        and where the legal requirements are met. Information about specific recipients
+        and any safeguards under Article 46 GDPR is available on request via the email
+        address above.
+      </p>
+
+      <h3>7. Your Rights</h3>
+      <p>
+        Subject to the statutory requirements, you have the right of access
+        (Article 15 GDPR), rectification (Article 16 GDPR), erasure (Article 17 GDPR),
+        restriction of processing (Article 18 GDPR), data portability (Article 20 GDPR),
+        and objection to processing based on legitimate interests (Article 21 GDPR).
+      </p>
+      <p>
+        You also have the right to lodge a complaint with a data-protection supervisory
+        authority (Article 77 GDPR), in particular in the Member State of your habitual
+        residence, your place of work, or the place of the alleged infringement. To
+        exercise your rights, contact me at the email address above.
+      </p>
+
+      <p class="meta">
+        Last updated: <time datetime="2026-12-18">18 December 2026</time>
+      </p>
+    </section>
+  </main>
+</body>
+</html>
