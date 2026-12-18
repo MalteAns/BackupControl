@@ -1,6 +1,7 @@
 package de.malteans.backup_control.backup.presentation.details
 
 import de.malteans.backup_control.backup.domain.Backup
+import de.malteans.backup_control.backup.domain.BackupStatus
 import de.malteans.backup_control.backup.presentation.details.components.FileDistributionUi
 import de.malteans.backup_control.core.presentation.util.UiText
 
@@ -11,7 +12,7 @@ data class BackupDetailsState(
     val selectedBackup: Backup? = null,
     val startTime: String = "—",
     val fileName: String = "—",
-    val success: Boolean? = null,
+    val status: BackupStatus? = null,
     val duration: UiText = UiText.DynamicString("—"),
     val totalFileSize: String = "—",
 

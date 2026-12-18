@@ -9,7 +9,7 @@ object BackupsTable : Table("backups") {
     val startTime = datetime("start_time").nullable()
     val fileName = varchar("file_name", 255)
 
-    val success = bool("success").nullable()
+    val status = varchar("status", 50).nullable()
     val duration = integer("duration").nullable()
     val totalFiles = reference(
         "total_files",

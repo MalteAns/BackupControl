@@ -85,7 +85,7 @@ class BackupDetailsViewModel(
 
             startTime = backup.startTime.toString(),
             fileName = backup.fileName,
-            success = backup.success,
+            status = backup.status,
             duration = backup.duration?.formatDuration() ?: UiText.DynamicString("—"),
             totalFileSize = backup.totalFileSize?.formatByteSize() ?: "—",
 
