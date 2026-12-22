@@ -59,9 +59,8 @@ jobs:
           cp -- "$jar_path" backupControl-server.jar
 
           echo "Packaging $jar_path"
-
       - name: Log in to GHCR
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: github.event_name == 'push' && (github.ref_type == 'tag' || github.ref == 'refs/heads/workflow-test')
         uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
@@ -79,7 +78,8 @@ jobs:
             type=ref,event=tag
             type=semver,pattern={{version}}
 
-      - name: Build and publish Docker image
+      - name: Build release image
+        if: github.ref != 'refs/heads/workflow-test'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -87,3 +87,13 @@ jobs:
           push: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Publish workflow-test image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/workflow-test'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:workflow-test-${{ github.sha }}
