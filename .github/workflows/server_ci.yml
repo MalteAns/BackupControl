@@ -4,18 +4,18 @@ on:
   push:
     branches:
       - "master"
-      - "test-docker-publishing"
+      - "workflow-test"
     tags:
       - "v*"
 
   pull_request:
     branches:
       - "master"
-      - "test-docker-publishing"
+      - "workflow-test"
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  IMAGE_NAME: malteans/backup-control-server
 
 jobs:
   build:
