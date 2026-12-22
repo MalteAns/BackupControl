@@ -53,21 +53,12 @@ jobs:
 
       - name: Prepare executable JAR
         run: |
-          mapfile -t jars < <(
-            find server/build/libs -maxdepth 1 -type f -name '*.jar' \
-              ! -name '*-plain.jar' \
-              ! -name '*-sources.jar' \
-              ! -name '*-javadoc.jar'
-          )
+          jar_path="server/build/libs/server-all.jar"
 
-          if [ "${#jars[@]}" -ne 1 ]; then
-            printf 'Expected one executable JAR, found %s:\n' "${#jars[@]}"
-            printf '  %s\n' "${jars[@]}"
-            exit 1
-          fi
+          test -f "$jar_path"
+          cp -- "$jar_path" backupControl-server.jar
 
-          cp -- "${jars[0]}" backupControl-server.jar
-          echo "Packaging ${jars[0]}"
+          echo "Packaging $jar_path"
 
       - name: Log in to GHCR
         if: github.event_name == 'push' && github.ref_type == 'tag'
