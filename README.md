@@ -4,12 +4,24 @@ Multiplatform application and server to supervise a backup server
 
 ----
 
+## Docker Image Tags
+
+Pre-built images are available at `ghcr.io/malteans/backup-control-server`:
+
+| Tag | Description |
+|-----|-------------|
+| `:stable` | Latest release **without** "beta" in the tag name. Recommended for production. |
+| `:latest` | Latest release, **including** beta versions. Recommended for testing. |
+| `:vX.Y.Z` | Specific version (e.g. `:v1.0.0`). Always available for every tag. |
+
+----
+
 ## Setup (with docker compose)
 
 ### Suggested file structure:
 ```text
 backupControl
-├── backupControl-server.jar    ⬅ ShadowJar generated from this repository
+├── backupControl-server.jar    ⬅ ShadowJar generated from this repository (Not needed when using the GHCR pre-built image)
 ├── backupControl.db            ⬅ TBD: Should be auto-generated, if not exist (not working yet)
 ├── commands.json               ⬅ See below for template
 ├── docker-compose.yml          ⬅ See below for template
